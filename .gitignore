@@ -98,3 +98,4 @@ codesign*
 # !build/dsa_pub.pem
 
 Vendor/CEF
+Vendor/Extensions

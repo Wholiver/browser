@@ -1,6 +1,6 @@
 <div align="center">
-  <img width="150" height="150" src="/assets/icon.png" alt="Ora Browser logo">
-  <h1>Ora Browser</h1>
+  <img width="150" height="150" src="/assets/icon.png" alt="Vellum Browser logo">
+  <h1>Vellum Browser</h1>
   <p>Fast, native WebKit browser for macOS.</p>
   <a href="https://vercel.com/oss">
   <img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge.svg" />
@@ -16,11 +16,11 @@
 </p>
 
 > [!NOTE]
-> Ora is still in active development and is not ready for daily use yet.
+> Vellum is still in active development and is not ready for daily use yet.
 
 ## Overview
 
-Ora is a macOS browser built with SwiftUI, AppKit, and WebKit. The project aims for a native, low-friction browsing experience without layering on unnecessary product surface area.
+Vellum is a macOS browser built with SwiftUI, AppKit, and WebKit. The project aims for a native, low-friction browsing experience without layering on unnecessary product surface area.
 
 ## Highlights
 
@@ -34,26 +34,26 @@ Ora is a macOS browser built with SwiftUI, AppKit, and WebKit. The project aims 
 ## Quick Start
 
 ```bash
-git clone https://github.com/the-ora/browser.git
+git clone https://github.com/the-vellum/browser.git
 cd browser
 ./scripts/setup.sh
-open Ora.xcodeproj
+open Vellum.xcodeproj
 ```
 
 The setup script installs required tooling, installs git hooks, and regenerates the Xcode project.
 
 ## Development
 
-- Main app target: `ora`
+- Main app target: `vellum`
 - Project configuration is managed with `XcodeGen` in `project.yml`
 - Regenerate the project after config changes with `xcodegen`
-- Run tests in Xcode with `Product > Test` or via `xcodebuild test -scheme ora -destination "platform=macOS"`
+- Run tests in Xcode with `Product > Test` or via `xcodebuild test -scheme vellum -destination "platform=macOS"`
 
 ## Docs
 
 - [Contributing](CONTRIBUTING.md)
 - [Roadmap](ROADMAP.md)
-- [Wiki](https://github.com/the-ora/browser/wiki)
+- [Wiki](https://github.com/the-vellum/browser/wiki)
 - [Security](SECURITY.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 
@@ -61,10 +61,10 @@ The setup script installs required tooling, installs git hooks, and regenerates 
 
 - [Website](https://www.orabrowser.com)
 - [Discord](https://discord.gg/9aZWH52Zjm)
-- [GitHub Sponsors](https://github.com/sponsors/the-ora)
+- [GitHub Sponsors](https://github.com/sponsors/the-vellum)
 - [Buy Me a Coffee](https://buymeacoffee.com/orabrowser)
 - [X / Twitter](https://x.com/orabrowser)
 
 ## License
 
-Ora Browser is licensed under [GPL-3.0](LICENSE). Third-party libraries used by this project are licensed under their own open-source licenses.
+Vellum Browser is licensed under [GPL-3.0](LICENSE). Third-party libraries used by this project are licensed under their own open-source licenses.

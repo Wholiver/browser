@@ -1,6 +1,6 @@
 #!/bin/bash
 set -o pipefail && xcodebuild build \
-  -scheme ora \
+  -scheme vellum \
   -destination "platform=macOS" \
   -configuration Debug \
   CODE_SIGN_IDENTITY="" \
