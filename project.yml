@@ -1,4 +1,4 @@
-name: Vellum
+name: Lino
 options:
   bundleIdPrefix: com.vellumbrowser
   developmentLanguage: en
@@ -14,61 +14,52 @@ packages:
   Inject:
     url: https://github.com/krzysztofzablocki/Inject
     from: 1.5.2
+  SafariConverterLib:
+    url: https://github.com/AdguardTeam/SafariConverterLib
+    from: 4.3.2
 
 targets:
-  vellum:
+  lino:
     type: application
     platform: "macOS"
     deploymentTarget: "15.0"
     sources:
-      - path: vellum
+      - path: lino
         excludes:
           - "Assets/Icons/**"
           - "Resources/bin/**"
           - "Preview Content/**"
-          - "Core/BrowserEngine/CEFBridge/VellumCEFHelperMain.mm"
-          - "Info/Helper-Info.plist"
+      - path: lino/Assets/Icons/LinoIcon.icon
+        type: file
+        buildPhase: resources
+      - path: lino/Assets/Icons/LinoIconDev.icon
+        type: file
+        buildPhase: resources
     resources:
-      - path: vellum/Shared/EmojiPicker/emoji-set.json
-      - path: vellum/Resources
+      - path: lino/Shared/EmojiPicker/emoji-set.json
+      - path: lino/Resources
         excludes:
           - "bin/**"
         optional: true
     dependencies:
-      - target: vellum-agent
-        embed: false
-      - target: vellum-helper
+      - target: lino-agent
         embed: false
       - package: Sparkle
       - package: Inject
-      - sdk: CoreBluetooth.framework
-      - sdk: IOKit.framework
+      - package: SafariConverterLib
+        product: ContentBlockerConverter
+      - sdk: WebKit.framework
+      - sdk: Network.framework
       - sdk: LocalAuthentication.framework
-      - sdk: IOSurface.framework
 
     preBuildScripts:
-      - name: "Copy Icon Bundle"
-        inputFiles:
-          - "$(SRCROOT)/vellum/Assets/Icons/VellumIcon.icon"
-          - "$(SRCROOT)/vellum/Assets/Icons/VellumIconDev.icon"
-        script: |
-          ICON_SRC_DEV="$SRCROOT/vellum/Assets/Icons/VellumIconDev.icon"
-          ICON_SRC_RELEASE="$SRCROOT/vellum/Assets/Icons/VellumIcon.icon"
-          ICON_DST="$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/Contents/Resources/"
-          if [ "$CONFIGURATION" = "Debug" ]; then
-              echo "Using VellumIconDev.icon for Debug build"
-              cp -R "$ICON_SRC_DEV" "$ICON_DST"
-          else
-              echo "Using VellumIcon.icon for Release build"
-              cp -R "$ICON_SRC_RELEASE" "$ICON_DST"
-          fi
       - name: "Copy sing-box Binary"
         inputFiles:
-          - "$(SRCROOT)/vellum/Resources/bin/sing-box"
+          - "$(SRCROOT)/lino/Resources/bin/sing-box"
         outputFiles:
           - "$(BUILT_PRODUCTS_DIR)/$(PRODUCT_NAME).app/Contents/Resources/bin/sing-box"
         script: |
-          SRC_BIN="$SRCROOT/vellum/Resources/bin/sing-box"
+          SRC_BIN="$SRCROOT/lino/Resources/bin/sing-box"
           DST_DIR="$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/Contents/Resources/bin"
           if [ -f "$SRC_BIN" ]; then
               mkdir -p "$DST_DIR"
@@ -76,199 +67,20 @@ targets:
               chmod +x "$DST_DIR/sing-box"
           fi
 
-      - name: "Copy vellum-agent Helper"
+      - name: "Copy lino-agent Helper"
         inputFiles:
-          - "$(BUILT_PRODUCTS_DIR)/vellum-agent"
+          - "$(BUILT_PRODUCTS_DIR)/lino-agent"
         outputFiles:
-          - "$(BUILT_PRODUCTS_DIR)/$(PRODUCT_NAME).app/Contents/Helpers/vellum-agent"
+          - "$(BUILT_PRODUCTS_DIR)/$(PRODUCT_NAME).app/Contents/Helpers/lino-agent"
         script: |
-          SRC_HELPER="$BUILT_PRODUCTS_DIR/vellum-agent"
+          SRC_HELPER="$BUILT_PRODUCTS_DIR/lino-agent"
           DST_DIR="$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/Contents/Helpers"
           if [ -f "$SRC_HELPER" ]; then
               mkdir -p "$DST_DIR"
-              cp -f "$SRC_HELPER" "$DST_DIR/vellum-agent"
-              chmod +x "$DST_DIR/vellum-agent"
+              cp -f "$SRC_HELPER" "$DST_DIR/lino-agent"
+              chmod +x "$DST_DIR/lino-agent"
               if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]; then
-                  codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none "$DST_DIR/vellum-agent" || true
-              fi
-          fi
-      - name: "Embed CEF Framework, Helpers, and Bundled Extensions"
-        script: |
-          set -euo pipefail
-          FRAMEWORKS_DIR="$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/Contents/Frameworks"
-          RESOURCES_DIR="$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app/Contents/Resources"
-          mkdir -p "$FRAMEWORKS_DIR" "$RESOURCES_DIR"
-
-          CEF_SRC="$SRCROOT/Vendor/CEF/Release/Chromium Embedded Framework.framework"
-          CEF_DST="$FRAMEWORKS_DIR/Chromium Embedded Framework.framework"
-          STAMP_DIR="${TARGET_TEMP_DIR:-/tmp}"
-          mkdir -p "$STAMP_DIR"
-          CEF_STAMP="$STAMP_DIR/vellum-cef-trimmed-v2.stamp"
-          rm -f "$CEF_DST/.vellum-trimmed-v2"
-          if [ -d "$CEF_SRC" ]; then
-              if [ ! -f "$CEF_STAMP" ] || [ ! -f "$CEF_DST/Versions/A/Chromium Embedded Framework" ] || [ "$CEF_SRC/Chromium Embedded Framework" -nt "$CEF_DST/Versions/A/Chromium Embedded Framework" ]; then
-                  rm -rf "$CEF_DST"
-                  mkdir -p "$CEF_DST/Versions/A/Libraries" "$CEF_DST/Versions/A/Resources"
-                  ditto "$CEF_SRC/Chromium Embedded Framework" "$CEF_DST/Versions/A/Chromium Embedded Framework"
-
-                  # Copy Libraries excluding SwiftShader/Vulkan software fallback (macOS arm64 uses Metal ANGLE) and unused sandbox dylib
-                  if [ -d "$CEF_SRC/Libraries" ]; then
-                      for lib in "$CEF_SRC/Libraries"/*; do
-                          [ -e "$lib" ] || continue
-                          base="$(basename "$lib")"
-                          case "$base" in
-                              libvk_swiftshader.dylib|libvulkan.dylib|vk_swiftshader_icd.json|libcef_sandbox.dylib)
-                                  continue
-                                  ;;
-                              *)
-                                  ditto "$lib" "$CEF_DST/Versions/A/Libraries/$base"
-                                  ;;
-                          esac
-                      done
-                  fi
-
-                  # Copy Resources pruning 216 unused locales (keep en, en_GB, zh_CN, zh_TW)
-                  for res in "$CEF_SRC/Resources"/*; do
-                      [ -e "$res" ] || continue
-                      base="$(basename "$res")"
-                      case "$base" in
-                          *.lproj)
-                              case "$base" in
-                                  en.lproj|en_GB.lproj|zh_CN.lproj|zh_TW.lproj)
-                                      ditto "$res" "$CEF_DST/Versions/A/Resources/$base"
-                                      ;;
-                                  *)
-                                      continue
-                                      ;;
-                              esac
-                              ;;
-                          *)
-                              ditto "$res" "$CEF_DST/Versions/A/Resources/$base"
-                              ;;
-                      esac
-                  done
-
-                  ln -s "A" "$CEF_DST/Versions/Current"
-                  ln -s "Versions/Current/Chromium Embedded Framework" "$CEF_DST/Chromium Embedded Framework"
-                  ln -s "Versions/Current/Libraries" "$CEF_DST/Libraries"
-                  ln -s "Versions/Current/Resources" "$CEF_DST/Resources"
-                  touch "$CEF_STAMP"
-              fi
-          else
-              echo "error: CEF framework missing at $CEF_SRC. Run ./scripts/fetch-cef.sh first." >&2
-              exit 1
-          fi
-
-          HELPER_SRC="$BUILT_PRODUCTS_DIR/Vellum Helper.app"
-          HELPER_BIN_SRC="$HELPER_SRC/Contents/MacOS/Vellum Helper"
-          HELPER_BIN_DST="$FRAMEWORKS_DIR/Vellum Helper.app/Contents/MacOS/Vellum Helper"
-          if [ -d "$HELPER_SRC" ]; then
-              if [ ! -f "$HELPER_BIN_DST" ] || [ "$HELPER_BIN_SRC" -nt "$HELPER_BIN_DST" ]; then
-                  rm -rf "$FRAMEWORKS_DIR/Vellum Helper.app"
-                  ditto "$HELPER_SRC" "$FRAMEWORKS_DIR/Vellum Helper.app"
-
-                  for SUFFIX in "GPU" "Renderer" "Plugin" "Alerts"; do
-                      LOWER_SUFFIX=$(echo "$SUFFIX" | tr '[:upper:]' '[:lower:]')
-                      VARIANT_NAME="Vellum Helper ($SUFFIX)"
-                      VARIANT_APP="$FRAMEWORKS_DIR/$VARIANT_NAME.app"
-                      rm -rf "$VARIANT_APP"
-                      ditto "$HELPER_SRC" "$VARIANT_APP"
-                      mv "$VARIANT_APP/Contents/MacOS/Vellum Helper" "$VARIANT_APP/Contents/MacOS/$VARIANT_NAME"
-                      PLIST="$VARIANT_APP/Contents/Info.plist"
-                      /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $VARIANT_NAME" "$PLIST"
-                      /usr/libexec/PlistBuddy -c "Set :CFBundleName $VARIANT_NAME" "$PLIST"
-                      /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.vellumbrowser.app.helper.$LOWER_SUFFIX" "$PLIST"
-                      if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]; then
-                          codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none "$VARIANT_APP" || true
-                      fi
-                  done
-
-                  if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]; then
-                      codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none "$FRAMEWORKS_DIR/Vellum Helper.app" || true
-                  fi
-              fi
-          fi
-
-          UBOL_SRC="$SRCROOT/Vendor/Extensions/ubol"
-          UBOL_DST="$RESOURCES_DIR/Extensions/ubol"
-          UBOL_STAMP="$STAMP_DIR/vellum-ubol-trimmed-v2.stamp"
-          rm -f "$UBOL_DST/.vellum-trimmed-v2"
-          if [ -d "$UBOL_SRC" ]; then
-              if [ ! -f "$UBOL_STAMP" ] || [ ! -f "$UBOL_DST/manifest.json" ] || [ "$UBOL_SRC/manifest.json" -nt "$UBOL_STAMP" ]; then
-                  rm -rf "$UBOL_DST"
-                  mkdir -p "$(dirname "$UBOL_DST")"
-                  ditto "$UBOL_SRC" "$UBOL_DST"
-                  /usr/bin/python3 - "$UBOL_DST" <<'PYEOF'
-          import json, os, shutil, sys
-          from pathlib import Path
-
-          ubol = Path(sys.argv[1])
-          keep_locales = {"en", "zh_CN", "zh_TW"}
-          locales_dir = ubol / "_locales"
-          if locales_dir.is_dir():
-              for entry in locales_dir.iterdir():
-                  if entry.is_dir() and entry.name not in keep_locales:
-                      shutil.rmtree(entry, ignore_errors=True)
-
-          keep_rulesets = {
-              "ublock-filters", "easylist", "easyprivacy", "pgl", "ublock-badware", "urlhaus-full",
-              "block-lan", "adguard-spyware-url",
-              "annoyances-ai", "annoyances-cookies", "annoyances-overlays", "annoyances-social",
-              "annoyances-widgets", "annoyances-others", "annoyances-notifications",
-              "chn-0",
-          }
-
-          manifest_path = ubol / "manifest.json"
-          if manifest_path.is_file():
-              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-              dnr = manifest.get("declarative_net_request")
-              if isinstance(dnr, dict) and isinstance(dnr.get("rule_resources"), list):
-                  dnr["rule_resources"] = [
-                      r for r in dnr["rule_resources"] if r.get("id") in keep_rulesets
-                  ]
-              manifest_path.write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")
-
-          rulesets_dir = ubol / "rulesets"
-          if rulesets_dir.is_dir():
-              for sub in ("main", "regex", "strictblock", "urlskip"):
-                  d = rulesets_dir / sub
-                  if d.is_dir():
-                      for f in d.iterdir():
-                          if f.is_file() and f.stem not in keep_rulesets:
-                              f.unlink(missing_ok=True)
-              scripting_dir = rulesets_dir / "scripting"
-              if scripting_dir.is_dir():
-                  for sub in ("generic", "popup", "specific"):
-                      d = scripting_dir / sub
-                      if d.is_dir():
-                          for f in d.iterdir():
-                              if f.is_file() and f.stem not in keep_rulesets:
-                                  f.unlink(missing_ok=True)
-                  scriptlet_dir = scripting_dir / "scriptlet"
-                  if scriptlet_dir.is_dir():
-                      for sub in ("isolated", "main"):
-                          d = scriptlet_dir / sub
-                          if d.is_dir():
-                              for f in d.iterdir():
-                                  if f.is_file() and f.stem not in keep_rulesets:
-                                      f.unlink(missing_ok=True)
-
-              details_path = rulesets_dir / "ruleset-details.json"
-              if details_path.is_file():
-                  items = json.loads(details_path.read_text(encoding="utf-8"))
-                  if isinstance(items, list):
-                      items = [x for x in items if isinstance(x, dict) and x.get("id") in keep_rulesets]
-                      details_path.write_text(json.dumps(items, separators=(",", ":")), encoding="utf-8")
-
-              for map_name in ("generic-details.json", "scriptlet-details.json"):
-                  p = rulesets_dir / map_name
-                  if p.is_file():
-                      data = json.loads(p.read_text(encoding="utf-8"))
-                      if isinstance(data, list):
-                          data = [x for x in data if isinstance(x, list) and len(x) >= 1 and x[0] in keep_rulesets]
-                          p.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
-          PYEOF
-                  touch "$UBOL_STAMP"
+                  codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none "$DST_DIR/lino-agent" || true
               fi
           fi
     postBuildScripts:
@@ -308,9 +120,8 @@ targets:
               done
           fi
     info:
-      path: vellum/Info/Info.plist
+      path: lino/Info/Info.plist
       properties:
-        NSPrincipalClass: VellumApplication
         CFBundleLocalizations:
           - en
           - zh-Hans
@@ -323,7 +134,7 @@ targets:
         SUEnableAutomaticChecks: YES
         SUEnableInstallerLauncherService: YES
         CFBundleURLTypes:
-          - CFBundleURLName: Vellum Browser
+          - CFBundleURLName: Lino Browser
             CFBundleTypeRole: Editor
             LSHandlerRank: Owner
             CFBundleURLSchemes:
@@ -357,43 +168,25 @@ targets:
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: 0.2.14
         CURRENT_PROJECT_VERSION: 105
-        PRODUCT_NAME: Vellum
+        PRODUCT_NAME: Lino
         PRODUCT_BUNDLE_IDENTIFIER: com.vellumbrowser.app
         GENERATE_INFOPLIST_FILE: YES
         VALIDATE_PRODUCT: NO
-        SWIFT_OBJC_BRIDGING_HEADER: vellum/Core/BrowserEngine/CEFBridge/Vellum-Bridging-Header.h
-        CLANG_CXX_LANGUAGE_STANDARD: c++20
-        CLANG_CXX_LIBRARY: libc++
-        HEADER_SEARCH_PATHS:
-          - "$(inherited)"
-          - "$(SRCROOT)/Vendor/CEF"
-        OTHER_CPLUSPLUSFLAGS:
-          - "$(inherited)"
-          - "-DNDEBUG"
-          - "-fno-rtti"
-          - "-fno-exceptions"
-          - "-Wno-comma"
-        OTHER_LDFLAGS:
-          - "$(inherited)"
-          - "$(SRCROOT)/Vendor/CEF/build/libcef_dll_wrapper/libcef_dll_wrapper.a"
-          - "-lc++"
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        DEVELOPMENT_ASSET_PATHS: "\"vellum/Preview Content\""
+        DEVELOPMENT_ASSET_PATHS: "\"lino/Preview Content\""
         SUFeedURL: "https://the-vellum.github.io/browser/appcast.xml"
         SUPublicEDKey: "Ozj+rezzbJAD76RfajtfQ7rFojJbpFSCl/0DcFSBCTI="
         SUEnableAutomaticChecks: YES
         SUEnableInstallerLauncherService: YES
       configs:
         Debug:
-          ASSETCATALOG_COMPILER_APPICON_NAME: VellumIconDev
-          CODE_SIGN_ENTITLEMENTS: vellum/Info/vellum-debug.entitlements
+          ASSETCATALOG_COMPILER_APPICON_NAME: LinoIconDev
+          CODE_SIGN_ENTITLEMENTS: lino/Info/lino-debug.entitlements
           CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: "-"
           EMIT_FRONTEND_COMMAND_LINES: YES
           OTHER_LDFLAGS:
             - "$(inherited)"
-            - "$(SRCROOT)/Vendor/CEF/build/libcef_dll_wrapper/libcef_dll_wrapper.a"
-            - "-lc++"
             - "-Xlinker"
             - "-interposable"
           ENABLE_HARDENED_RUNTIME: NO
@@ -401,9 +194,9 @@ targets:
           PROVISIONING_PROFILE_SPECIFIER: ""
         Release:
           ARCHS: arm64
-          ASSETCATALOG_COMPILER_APPICON_NAME: VellumIcon
+          ASSETCATALOG_COMPILER_APPICON_NAME: LinoIcon
           ASSETCATALOG_COMPILER_OPTIMIZATION: space
-          CODE_SIGN_ENTITLEMENTS: vellum/Info/vellum.entitlements
+          CODE_SIGN_ENTITLEMENTS: lino/Info/lino.entitlements
           CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: "Developer ID Application"
           DEVELOPMENT_TEAM: 3Y566D2A4G
@@ -418,64 +211,17 @@ targets:
           COPY_PHASE_STRIP: YES
           STRIP_STYLE: non-global
 
-  vellum-helper:
-    type: application
-    platform: "macOS"
-    deploymentTarget: "15.0"
-    sources:
-      - path: vellum/Core/BrowserEngine/CEFBridge/VellumCEFHelperMain.mm
-    info:
-      path: vellum/Info/Helper-Info.plist
-    settings:
-      base:
-        ARCHS: arm64
-        PRODUCT_NAME: "Vellum Helper"
-        PRODUCT_BUNDLE_IDENTIFIER: com.vellumbrowser.app.helper
-        CLANG_CXX_LANGUAGE_STANDARD: c++20
-        CLANG_CXX_LIBRARY: libc++
-        HEADER_SEARCH_PATHS:
-          - "$(inherited)"
-          - "$(SRCROOT)/Vendor/CEF"
-        OTHER_CPLUSPLUSFLAGS:
-          - "$(inherited)"
-          - "-DNDEBUG"
-          - "-fno-rtti"
-          - "-fno-exceptions"
-          - "-Wno-comma"
-        OTHER_LDFLAGS:
-          - "$(inherited)"
-          - "$(SRCROOT)/Vendor/CEF/build/libcef_dll_wrapper/libcef_dll_wrapper.a"
-          - "-lc++"
-      configs:
-        Debug:
-          CODE_SIGN_STYLE: Manual
-          CODE_SIGN_IDENTITY: "-"
-          ENABLE_HARDENED_RUNTIME: NO
-        Release:
-          ARCHS: arm64
-          CODE_SIGN_STYLE: Manual
-          CODE_SIGN_IDENTITY: "Developer ID Application"
-          DEVELOPMENT_TEAM: 3Y566D2A4G
-          ENABLE_HARDENED_RUNTIME: YES
-          GCC_OPTIMIZATION_LEVEL: s
-          LLVM_LTO: YES_THIN
-          DEAD_CODE_STRIPPING: YES
-          DEPLOYMENT_POSTPROCESSING: YES
-          STRIP_INSTALLED_PRODUCT: YES
-          COPY_PHASE_STRIP: YES
-          STRIP_STYLE: non-global
-
-  vellum-agent:
+  lino-agent:
     type: tool
     platform: "macOS"
     deploymentTarget: "15.0"
     sources:
-      - path: vellum-agent
+      - path: lino-agent
     settings:
       base:
         SWIFT_VERSION: 5.9
         ARCHS: arm64
-        PRODUCT_NAME: vellum-agent
+        PRODUCT_NAME: lino-agent
         PRODUCT_BUNDLE_IDENTIFIER: com.vellumbrowser.agent-cli
       configs:
         Debug:
@@ -496,32 +242,32 @@ targets:
           COPY_PHASE_STRIP: YES
           STRIP_STYLE: non-global
 
-  vellumTests:
+  linoTests:
     type: bundle.unit-test
     platform: "macOS"
     deploymentTarget: "15.0"
     sources:
-      - path: vellumTests
+      - path: linoTests
     dependencies:
-      - target: vellum
+      - target: lino
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Vellum.app/Contents/MacOS/Vellum"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Lino.app/Contents/MacOS/Lino"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
 schemes:
-  vellum:
+  lino:
     shared: true
     build:
       targets:
-        vellum: all
+        lino: all
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - vellumTests
+        - linoTests
     profile:
       config: Release
     analyze:

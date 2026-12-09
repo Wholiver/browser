@@ -1,6 +1,6 @@
 <div align="center">
-  <img width="150" height="150" src="/assets/icon.png" alt="Vellum Browser logo">
-  <h1>Vellum Browser</h1>
+  <img width="150" height="150" src="/assets/icon.png" alt="Lino Browser logo">
+  <h1>Lino Browser</h1>
   <p>Fast, native WebKit browser for macOS.</p>
   <a href="https://vercel.com/oss">
   <img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge.svg" />
@@ -16,11 +16,13 @@
 </p>
 
 > [!NOTE]
-> Vellum is still in active development and is not ready for daily use yet.
+> Lino is still in active development and is not ready for daily use yet.
+>
+> Internal codename: **Vellum**. Bundle IDs (`com.vellumbrowser.*`), the GitHub org, and update feed URLs still use that name as a compatibility hint.
 
 ## Overview
 
-Vellum is a macOS browser built with SwiftUI, AppKit, and WebKit. The project aims for a native, low-friction browsing experience without layering on unnecessary product surface area.
+Lino Browser is a macOS browser built with SwiftUI, AppKit, and WebKit. The project aims for a native, low-friction browsing experience without layering on unnecessary product surface area.
 
 ## Highlights
 
@@ -37,17 +39,17 @@ Vellum is a macOS browser built with SwiftUI, AppKit, and WebKit. The project ai
 git clone https://github.com/the-vellum/browser.git
 cd browser
 ./scripts/setup.sh
-open Vellum.xcodeproj
+open Lino.xcodeproj
 ```
 
 The setup script installs required tooling, installs git hooks, and regenerates the Xcode project.
 
 ## Development
 
-- Main app target: `vellum`
+- Main app target: `lino`
 - Project configuration is managed with `XcodeGen` in `project.yml`
 - Regenerate the project after config changes with `xcodegen`
-- Run tests in Xcode with `Product > Test` or via `xcodebuild test -scheme vellum -destination "platform=macOS"`
+- Run tests in Xcode with `Product > Test` or via `xcodebuild test -scheme lino -destination "platform=macOS"`
 
 ## Docs
 
@@ -67,4 +69,4 @@ The setup script installs required tooling, installs git hooks, and regenerates 
 
 ## License
 
-Vellum Browser is licensed under [GPL-3.0](LICENSE). Third-party libraries used by this project are licensed under their own open-source licenses.
+Lino Browser is licensed under [GPL-3.0](LICENSE). Third-party libraries used by this project are licensed under their own open-source licenses.

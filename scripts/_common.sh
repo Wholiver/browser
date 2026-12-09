@@ -68,9 +68,9 @@ setup_sparkle_tools() {
 
 prime_sparkle_tools_from_xcode() {
     command -v xcodebuild >/dev/null 2>&1 || return 1
-    [[ -d "Vellum.xcodeproj" ]] || return 1
+    [[ -d "Lino.xcodeproj" ]] || return 1
 
-    xcodebuild -project Vellum.xcodeproj -scheme vellum -resolvePackageDependencies >/dev/null 2>&1 || return 1
+    xcodebuild -project Lino.xcodeproj -scheme lino -resolvePackageDependencies >/dev/null 2>&1 || return 1
     setup_sparkle_tools
 }
 

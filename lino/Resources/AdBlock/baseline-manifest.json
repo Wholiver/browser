@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-12-07T09:05:23Z",
+  "filters": {
+    "2_optimized": {
+      "url": "https://filters.adtidy.org/extension/safari/filters/2_optimized.txt",
+      "sha256": "002ae1212c63ff24aa733f059072f903db4e5a13f88bf52e847ff854bbf1e53e",
+      "rawBytes": 3023429,
+      "gzipBytes": 801713,
+      "ruleCount": 46200
+    },
+    "204_optimized": {
+      "url": "https://filters.adtidy.org/extension/safari/filters/204_optimized.txt",
+      "sha256": "30b0864f271d714ef53ec99a41d8548a96f4e54d6b4a1d299ae4a9d08e9263a5",
+      "rawBytes": 73957,
+      "gzipBytes": 23661,
+      "ruleCount": 3580
+    },
+    "3_optimized": {
+      "url": "https://filters.adtidy.org/extension/safari/filters/3_optimized.txt",
+      "sha256": "4a8382decfa7aa4d8f39ecba6c9d9c44e4560b1a7c41336c3c7c869ed9de1fc8",
+      "rawBytes": 3433197,
+      "gzipBytes": 1081101,
+      "ruleCount": 120025
+    },
+    "118_optimized": {
+      "url": "https://filters.adtidy.org/extension/safari/filters/118_optimized.txt",
+      "sha256": "c1f981138fe1256804ac0cd68f5216c44f034b688300cde8c1e9e0b6fb265027",
+      "rawBytes": 687304,
+      "gzipBytes": 207071,
+      "ruleCount": 25494
+    },
+    "224_optimized": {
+      "url": "https://filters.adtidy.org/extension/safari/filters/224_optimized.txt",
+      "sha256": "ef39b8f0a1caa75c623293f20f45320c27f4362ea5398ccc7bfe7a2d3944f04a",
+      "rawBytes": 366738,
+      "gzipBytes": 130785,
+      "ruleCount": 10281
+    },
+    "14_optimized": {
+      "url": "https://filters.adtidy.org/extension/safari/filters/14_optimized.txt",
+      "sha256": "9d65f4a228c33648d679d61ec063a7c97fc399d73e534460d3205221f0c599e4",
+      "rawBytes": 2446472,
+      "gzipBytes": 755393,
+      "ruleCount": 33317
+    }
+  }
+}

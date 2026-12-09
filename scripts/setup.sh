@@ -30,8 +30,6 @@ ensure_formula() {
     echo "  $cmd: ok"
 }
 
-ensure_formula cmake cmake
-ensure_formula ninja ninja
 ensure_formula xcodegen xcodegen
 ensure_formula swiftlint swiftlint
 ensure_formula swiftformat swiftformat
@@ -40,9 +38,6 @@ ensure_formula lefthook lefthook
 
 lefthook install
 echo "Git hooks installed."
-
-./scripts/fetch-cef.sh
-echo "CEF and bundled extensions ready."
 
 xcodegen
 echo "Xcode project generated."
